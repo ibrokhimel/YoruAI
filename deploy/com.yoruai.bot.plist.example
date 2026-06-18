@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  YoruAI launchd LaunchAgent template (24/7, self-healing).
+
+  Install:
+    1. Replace <PLACEHOLDER>s below.
+    2. cp deploy/com.yoruai.bot.plist.example ~/Library/LaunchAgents/com.yoruai.bot.plist
+    3. launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.yoruai.bot.plist
+    4. launchctl enable gui/$(id -u)/com.yoruai.bot
+
+  Or just import the repo into Sentinel, which writes the plist for you.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.yoruai.bot</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string><ABS_PATH_TO_BOT>/.venv/bin/yoruai</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string><ABS_PATH_TO_BOT></string>
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string><ABS_PATH_TO_BOT>/yoruai.out.log</string>
+  <key>StandardErrorPath</key>
+  <string><ABS_PATH_TO_BOT>/yoruai.err.log</string>
+</dict>
+</plist>

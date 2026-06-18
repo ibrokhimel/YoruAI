@@ -1,0 +1,30 @@
+# YoruAI — example Hermes brain config.
+# Copy to your Hermes profile dir (e.g. ~/.hermes/config.yaml) and edit.
+# Every value is a <PLACEHOLDER>; keep the real one local.
+
+profile: default
+
+# Orchestrator model that runs the brain. Delegates coding to Claude.
+model: <ORCHESTRATOR_MODEL>          # e.g. gpt-5.5
+api_key: <ORCHESTRATOR_API_KEY>
+
+# Code delegation: YoruAI shells out to the Claude CLI.
+delegate:
+  claude:
+    bin: claude
+    max_turns: 8
+
+# Toolsets the brain may use. Keep minimal; expand deliberately.
+toolsets:
+  - fs        # read/write files in the working dir
+  - shell     # allowlisted host commands
+
+# Persona / boundaries the brain reads each turn.
+soul: ./SOUL.md
+
+# Memory & skills live on this single Mac "brain" — do not run a second
+# instance elsewhere or sessions/memory will fragment.
+memory:
+  dir: ./memory
+skills:
+  dir: ./skills

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  YoruAI incoming-DM watcher — launchd LaunchAgent template (24/7, self-healing).
+
+  Listens on the owner's Telegram USER account and relays each new private
+  message into the Hermes gateway (so Hermes reads every incoming DM). Needs an
+  authorised Telethon session (scripts/install_telegram_session.py) and a .env
+  (TELEGRAM_API_ID/HASH, TELEGRAM_SESSION, RELAY_BOT, IGNORE_IDS).
+
+  Install:
+    1. Replace <WATCHER_HOME> with the dir holding tg_dm_watcher.py + .venv + .env + .session.
+    2. cp deploy/com.yoruai.dmwatcher.plist.example ~/Library/LaunchAgents/com.yoruai.dmwatcher.plist
+    3. launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.yoruai.dmwatcher.plist
+    4. launchctl enable gui/$(id -u)/com.yoruai.dmwatcher
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.yoruai.dmwatcher</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string><WATCHER_HOME>/.venv/bin/python</string>
+    <string><WATCHER_HOME>/tg_dm_watcher.py</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string><WATCHER_HOME></string>
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string><WATCHER_HOME>/watcher.out.log</string>
+  <key>StandardErrorPath</key>
+  <string><WATCHER_HOME>/watcher.err.log</string>
+</dict>
+</plist>

@@ -9,7 +9,14 @@ from bot.connectors import windows as windows_connector
 
 def test_hermes_argv_basic():
     argv = hermes_connector.build_argv("hello world", "default")
-    assert argv == ["hermes", "chat", "-q", "hello world", "--profile", "default"]
+    assert argv == [
+        "hermes", "chat", "-Q", "-q", "hello world", "--profile", "default"
+    ]
+
+
+def test_hermes_argv_quiet_flag_present():
+    # -Q keeps output to just the final response (no REPL box / footer).
+    assert "-Q" in hermes_connector.build_argv("hi", "default")
 
 
 def test_hermes_argv_with_toolsets():
@@ -17,6 +24,7 @@ def test_hermes_argv_with_toolsets():
     assert argv == [
         "hermes",
         "chat",
+        "-Q",
         "-q",
         "hi",
         "--profile",
@@ -34,7 +42,21 @@ def test_hermes_argv_omits_empty_toolsets():
 def test_hermes_prompt_is_single_argument():
     # Spaces stay inside one argv element -> no shell splitting risk.
     argv = hermes_connector.build_argv("a b c", "default")
-    assert argv[3] == "a b c"
+    assert "a b c" in argv
+
+
+def test_hermes_strip_noise_removes_session_and_warning():
+    raw = (
+        "Warning: Unknown toolsets: messaging\n"
+        "Hi there, friend\n"
+        "session_id: 20260618_x"
+    )
+    assert hermes_connector.strip_noise(raw) == "Hi there, friend"
+
+
+def test_hermes_strip_noise_keeps_real_content():
+    raw = "real error line\nmore output"
+    assert hermes_connector.strip_noise(raw) == "real error line\nmore output"
 
 
 def test_claude_argv_basic():

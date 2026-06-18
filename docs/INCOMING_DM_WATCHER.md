@@ -27,7 +27,8 @@ contact ──DM──▶ your personal Telegram account
    TELEGRAM_API_HASH=...
    TELEGRAM_SESSION=<watcher_home>/yoruai_user
    RELAY_BOT=@yourbot          # the Hermes gateway bot
-   IGNORE_IDS=<bot_numeric_id> # loop guard: never relay the bot's own messages
+   ALLOW_IDS=                  # allowlist: if set, ONLY these sender ids relay (empty = everyone)
+   IGNORE_IDS=<bot_numeric_id> # denylist + loop guard: never relay these (takes precedence)
    PRIVATE_ONLY=true           # true = 1:1 DMs only; false = also groups
    ```
 4. Install the launchd service from `deploy/com.yoruai.dmwatcher.plist.example`.
@@ -37,8 +38,10 @@ contact ──DM──▶ your personal Telegram account
 - Only **incoming** messages are relayed; your own outgoing messages are ignored.
 - The bot's own id is in `IGNORE_IDS`, and relay messages are tagged and skipped,
   so there's no feedback loop.
-- Every DM is relayed, so Hermes reads them all — if that's too chatty, narrow
-  it (e.g. `PRIVATE_ONLY`, or extend the script to allow/deny specific senders).
+- **Allow/deny:** `IGNORE_IDS` (denylist) is always skipped and wins over the
+  allowlist. `ALLOW_IDS`, when non-empty, switches to allowlist mode — only the
+  listed sender ids are relayed; leave it empty to relay everyone (minus the
+  denylist). Narrow further with `PRIVATE_ONLY`.
 
 ## Operate
 

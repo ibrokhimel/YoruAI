@@ -11,7 +11,10 @@ Config (env or a sibling ``.env``):
   TELEGRAM_API_ID / TELEGRAM_API_HASH   Telethon credentials
   TELEGRAM_SESSION                      session name/path (no .session suffix)
   RELAY_BOT                             @username (or id) of the Hermes bot
-  IGNORE_IDS                            comma-separated sender ids to skip (loop guard)
+  ALLOW_IDS                             comma-separated sender ids; if set, ONLY
+                                        these are relayed (allowlist). Empty = all.
+  IGNORE_IDS                            comma-separated sender ids to skip (denylist /
+                                        loop guard). Takes precedence over ALLOW_IDS.
   PRIVATE_ONLY                          "true" = only 1:1 DMs (default), else also groups
 
 Run: python tg_dm_watcher.py   (session must already be authorised)
@@ -61,10 +64,15 @@ def main() -> int:
     session = os.environ.get("TELEGRAM_SESSION", "yoruai_user").strip()
     relay_bot = os.environ.get("RELAY_BOT", "").strip()
     private_only = os.environ.get("PRIVATE_ONLY", "true").strip().lower() != "false"
-    ignore_ids = {
-        int(x) for x in os.environ.get("IGNORE_IDS", "").replace(" ", "").split(",")
-        if x.lstrip("-").isdigit()
-    }
+
+    def _parse_ids(name: str) -> "set[int]":
+        return {
+            int(x) for x in os.environ.get(name, "").replace(" ", "").split(",")
+            if x.lstrip("-").isdigit()
+        }
+
+    ignore_ids = _parse_ids("IGNORE_IDS")  # denylist (also the loop guard)
+    allow_ids = _parse_ids("ALLOW_IDS")    # allowlist; empty = allow everyone
 
     if not api_id or not api_hash:
         print("TELEGRAM_API_ID and TELEGRAM_API_HASH are required", file=sys.stderr)
@@ -89,7 +97,9 @@ def main() -> int:
                 return
             sid = event.sender_id
             if sid is None or sid in ignore_ids:
-                return  # loop guard: skip the bot / muted senders
+                return  # denylist / loop guard: skip the bot + muted senders
+            if allow_ids and sid not in allow_ids:
+                return  # allowlist mode: only relay listed senders
             text = event.message.message or "(non-text message)"
             if text.startswith(RELAY_PREFIX):
                 return  # never relay our own relay
@@ -100,7 +110,13 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001 - never let one message kill the loop
             log.warning("failed to relay a message: %s", exc)
 
-    log.info("Starting watcher (relay -> %s, private_only=%s)", relay_bot, private_only)
+    log.info(
+        "Starting watcher (relay -> %s, private_only=%s, allowlist=%s, denylist=%s)",
+        relay_bot,
+        private_only,
+        sorted(allow_ids) or "off (all senders)",
+        sorted(ignore_ids) or "none",
+    )
     with client:
         if not client.loop.run_until_complete(client.is_user_authorized()):
             print(
